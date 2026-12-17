@@ -1,0 +1,580 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={One Supersingular Prime Suffices for the Height-Gap Conjectures of David and Plessis},
+  pdfauthor={Dave Goel}
+}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\newcommand{\stmtname}{}
+\theoremstyle{plain}
+\newtheorem*{stmtplain}{\stmtname}
+\newenvironment{stmt}[2][]{\renewcommand{\stmtname}{#2}\if\relax\detokenize{#1}\relax\begin{stmtplain}\else\begin{stmtplain}[#1]\fi}{\end{stmtplain}}
+
+\title[Height-gap conjectures of David and Plessis]{One Supersingular Prime Suffices for the Height-Gap Conjectures of David and Plessis}
+\author{Dave Goel}
+\subjclass[2020]{Primary 11G50; Secondary 11G10, 11S15, 14G40}
+\keywords{Bogomolov property, N\'eron--Tate height, Weil height, torsion fields, supersingular reduction, Lehmer problem, $p$-adic Lie extensions, Raynaud uniformization}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Let \(A\) be an abelian variety over a number field \(K\) with potentially good supersingular reduction at one finite place \(v\). We prove the height-gap form of S. David's conjecture. On \(A\) over its full torsion field \(K(A_{\mathrm{tors}})\), the N\'eron--Tate height is bounded away from zero off torsion. This includes the degree-one case of David's relative conjecture as stated by Carrizosa. We also prove the Weil height gap on the same field, giving both parts of Plessis's conjecture under the one-place hypothesis. There are no restrictions on dimension, endomorphism algebra, Galois image, residue characteristic or ramification of \(K\). More generally it suffices that, after finite extension, a positive power of good reduction Frobenius lift to an endomorphism of \(A\).
+
+Both gaps persist over \(F = LK^{\mathrm{ab}}(A_{\mathrm{tors}})\), where \(L/K\) is any Galois extension of finite local degree at \(v\). On every abelian variety \(B\) over \(K\) of dimension \(g\), even with bad reduction at \(v\) and unrelated to \(A\), we give a polynomial relative height bound. For any symmetric ample line bundle, every point \(P\) of infinite order has N\'eron--Tate height at least \(c\,D^{-8(g+1)^2}\), where \(D = [F(P) : F]\) and \(c\) is positive and independent of \(P\). David's sharp \(D^{-1/g}\) bound in its original setting remains open in general. We obtain exponent \(8\) for the absolute logarithmic Weil height away from zero and roots of unity. Taking \(A\) trivial gives the relative bounds over the compositum of the maximal abelian extension and any such \(L\).
+
+We filter by the normal closures of high local inertia. Crystalline comparison makes a Frobenius power have finite conjugacy class in the remaining quotient. A central homothety on torsion modules and a convex hull argument remove translations by torsion while retaining detection of moving orbits. Weighted polynomials in Raynaud coordinates and a determinant of sections then convert this detection into a height bound. Selected steps of the proofs are formalized in Lean.\footnotemark
+\end{abstract}
+\footnotetext{The Theorem is not formalized in Lean: its proof rests on abelian varieties, N\'eron--Tate heights, higher ramification groups, $p$-adic Hodge theory and Raynaud uniformization. The detection step (7), the amplification count of Section 4.3, the estimate (14) for the multiplicative group with the Weil height, the deduction of the Weil height bound (2) from the local alternatives of Sections 5.3 and 6.3, and the exponent computations of Sections 7.4 and 8.1 are proved in Lean 4 and checked with lake comparator using nanoda 0.4.32. Lean source: \url{https://github.com/david44hello/paper_height-gaps-torsion-fields-supersingular/tree/v1/lean}}
+
+\newpage
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{Introduction}
+
+\begin{itemize}
+\tightlist
+\item
+  We prove the Weil and N\'eron--Tate height gaps predicted for the full torsion field of an abelian variety with a single place of potentially good supersingular reduction. Both the source variety \(A\) generating the field and the variety \(B\) on which heights are measured may have arbitrary dimension.
+\item
+  We allow two further extensions in the compositum, one abelian and the other of finite local degree at the chosen place. We give a polynomial lower bound in the degree over that compositum. When the degree is one, the field may already be infinitely ramified.
+\item
+  The target may have bad reduction at the only place available for the argument. A comparison of whole orbits in a semiabelian uniformization handles this case.
+\end{itemize}
+
+A field has the \textbf{Bogomolov property} if the absolute logarithmic Weil heights of its nonzero elements outside the roots of unity are bounded away from zero. The problem is to prove such a gap even as the finite layers grow without bound. With nontorsion points on an abelian variety the corresponding question uses a N\'eron--Tate height. We treat both questions by finding a new point of controlled height whose conjugates meet a fixed small neighbourhood of the identity with controlled frequency.
+
+\subsection{The main theorem}
+
+Let \(K\) be a number field, \(v\mid p\) a finite place, \(A/K\) an abelian variety, possibly zero. Assume that after finite extension at a place over \(v\),
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \(A\) has good reduction, and
+\item
+  some positive power of the finite-field Frobenius endomorphism of the reduction lifts to an endomorphism of \(A\).
+\end{enumerate}
+
+The lift may be geometric. Enlarge the number field once to define it. This condition holds for potentially good supersingular reduction. Indeed after good reduction every Frobenius root \(\alpha\) has slope \(1/2\) at every prime above \(p\) and is a unit elsewhere. Thus \(\alpha^2/q\) is an algebraic unit of absolute value one at every complex embedding, hence a root of unity, with \(q\) the residue cardinality. Frobenius is semisimple, being central in the semisimple rational endomorphism algebra over the residue field. A common even power is multiplication by an integer by faithfulness on prime-to-\(p\) Tate modules. Here we use the usual Weil theorem for abelian varieties, Poincar\'e reducibility and the Newton polygon characterization of supersingularity.
+
+\begin{stmt}{Theorem}
+Let \(L/K\) be any Galois extension of finite local degree at \(v\). It can be infinite. Define
+\[
+ F=L K^{\mathrm{ab}}(A_{\mathrm{tors}}),\qquad
+ D(P)=[F(P):F].
+\]
+For every positive-dimensional abelian variety \(B/K\) of dimension \(g\) and symmetric ample line bundle \(\mathcal L\), and every \(P\in B(\bar K)\) of infinite order, we prove
+\[
+       \widehat h_{\mathcal L}(P)\ \ge\ c_B D(P)^{-8(g+1)^2}.       \tag{1}
+\]
+For \(P\in\bar K^\times\) of infinite order we prove
+\[
+                       h(P)\ \ge\ c_* D(P)^{-8}.                   \tag{2}
+\]
+Both constants are positive and independent of \(P\). They may depend on \(K,v,A\) with the chosen lift and on the local extension from \(L\) at \(v\). In (1) they may also depend on \(B,\mathcal L\). This includes the fixed finite base changes below and the auxiliary choices of \(\sigma\) and \(a_0\) in \S{}3.1. No normality is needed for \(F(P)/F\). There is no reduction hypothesis on \(B\).
+\end{stmt}
+
+Taking \(B=A\) of positive dimension in (1) gives the \textbf{height-gap form of S. David's conjecture} over \(K(A_{\mathrm{tors}})\). This includes the case of relative degree one in Carrizosa's Conjecture 0.1 \cite{Car08}. The conjectured exponent \(1/g\) in general remains open. Independently, (2) gives the Bogomolov property for the field \(K(A_{\mathrm{tors}})\). Both gaps hold after every finite enlargement, by taking a finite Galois closure in the choice of \(L\).
+
+\subsection{Reduction of the data}
+
+Any fixed finite enlargement \(K'/K\) is harmless. Replace \(L\) by \(LK'\) and \(F\) by \((LK')(K')^{\mathrm{ab}}(A_{\mathrm{tors}})\). This contains the old \(F\) since restriction gives abelian Galois groups after scalar extension. The new degree is at most the old one. The finite local degree persists. All requirements on local models may be met by a global finite extension, by approximation of a defining polynomial and Krasner's lemma. Use the same letters after enlargement. The Frobenius lift condition persists by powering. We take \(A\) good and the lift defined over \(K\).
+
+It suffices to treat absolutely simple targets and the multiplicative group. Over a finite extension take an isogeny from \(B\) to a product of absolutely simple abelian varieties. Some projection of an infinite-order point has infinite order. Its relative degree can only decrease, and its canonical height is at most a fixed multiple of the original height. Indeed a sufficiently high power of \(\mathcal L\) minus the pulled-back symmetric bundle is ample in additive notation and its canonical height is nonnegative. Use the largest exponent and the smallest adjusted constant over these finitely many factors. For an absolutely simple target we arrange split semistable reduction at \(v\) and split periods as in \S{}4.1. We may take \(\mathcal L\) very ample by replacing it by a power.
+
+Use additive notation for both targets, and write \(h_B\) for the selected height. We use invariance under torsion translations and \(G_K\), positivity off torsion, and \(h_B([m]x)\le m^2 h_B(x)\) for nonzero integers \(m\). Heights of fixed integral combinations of a bounded number of points are bounded by a fixed multiple of the largest height, by the quadratic triangle inequality or the multiplicative height inequality.
+
+\subsection{Scope and prior work}
+
+\textbf{The two gaps and the relative conjecture.} Carrizosa \cite[{Conjecture 0.1}]{Car08}, stating a conjecture of David, asks for a lower bound \(cD^{-1/g}\) for the N\'eron--Tate height on a \(g\)-dimensional abelian variety \(A\) for points of infinite order over its geometric endomorphism ring. There \(D=[K(A_{\mathrm{tors}},P):K(A_{\mathrm{tors}})]\). In dimension one Habegger's (1.2) in \cite{Hab13} allows a further \(\varepsilon\) in the exponent. Our exponent in (1) is \(8(g+1)^2\), for all nontorsion points and even over the larger field \(F\). We do not establish the sharp relative exponent or the existence of a supersingular place in general.
+
+Frey \cite[{p.~114}]{Fre21} records David's N\'eron--Tate gap and gives explicit elliptic Weil estimates. Plessis \cite[{Conjecture 1.1 and Remark 1.2}]{Ple24} states both gaps allowing finite enlargement and credits David with the abelian part. We refer to Plessis for the Weil formulation. Amoroso and Terracini \cite{AT26} attribute the Weil formulation to David in their introduction, but the passage of Frey to which they refer concerns the N\'eron--Tate height.
+
+\textbf{Torsion fields.} Habegger \cite[{Theorems 1 and 2}]{Hab13} proves both gaps for every elliptic curve over \(\mathbb Q\). His use of supersingular Frobenius, higher ramification, centralizers and generation by conjugates underlies the division into two cases here. Frey \cite[{Theorem 1.1}]{Fre22} gives the elliptic Weil gap with a Galois auxiliary extension of uniformly bounded local degrees. Plessis \cite[{Theorem 1.6}]{Ple24} gives the Weil gap over \(L K^{\mathrm{tv}}(E_{\mathrm{tors}})\) for \(L/K\) finite Galois and \(K^{\mathrm{tv}}\) the maximal totally \(v\)-adic field under his conditions (a)--(d). These include supersingular reduction, restrictions on the reduced \(j\)-invariant and on \(p\), a residual image containing \(\mathrm{SL}_2\), absolute ramification index one and residue degree at most two at \(v\). His N\'eron--Tate conclusion assumes in addition that \(v\) is unramified in \(L\) and that the residual representation over \(L\) is surjective.
+
+Sahu \cite[{Theorem 1.4}]{Sah25} proves both gaps over \(L(E_{\mathrm{tors}})\) for every finite extension \(L/K\) when \(E/K\) has infinitely many primes of supersingular reduction. This includes every \(E\) for which \(\mathbb Q(j(E))\) has a real embedding, by \cite[{Corollary 1.5}]{Sah25}. In our theorem one place suffices and the Galois auxiliary field need have finite local degree only there.
+
+For higher dimension Amoroso and Terracini \cite[{p.~2}]{AT26} observe that even under similar local hypotheses ``an analogue of the result of Habegger is not known.'' Their Theorem 1.5 under Assumption 1.3 and the weight-two identification preceding it give the Weil gap for torsion fields of certain modular abelian varieties of \(\mathrm{GL}_2\) type. Their conditions include \(p\ge5\), \(p\) prime to the level, \(a_p=0\) and a residual image hypothesis. Corollary 6.2 allows an auxiliary Galois field unramified at \(p\) with a central Frobenius power. In another direction Conti, Piras and Terracini \cite[{Theorem A and Theorem 7.1}]{CPT26} prove a Weil gap stable under finite extensions for certain adelic eigenform fields with rational Hecke field and supercuspidal local component.
+
+In the torsion-field problem we use the bounded steps of (3) in place of generation results requiring a large residual image. Sen's theorem works for every \(p\) and absolute ramification index. We need no description of the local torsion extension by Lubin--Tate theory. In (5) the lift of a Frobenius power replaces any specific trace or residue degree condition. The only use of local reciprocity in \S{}2.1 concerns the auxiliary abelian factor.
+
+\textbf{Auxiliary fields and reduction.} Bombieri and Zannier \cite{BZ01} give the basic Weil gap for a Galois extension of \(\mathbb Q\) of finite local degree at one prime. For abelian extensions Amoroso and Zannier \cite[{Theorem 1.1}]{AZ00} give a much stronger relative Weil bound of Dobrowolski type. Their later paper \cite{AZ10} gives uniformity of the abelian gap in the ground degree. Amoroso, David and Zannier \cite[{Theorem 1.5}]{ADZ14} (Theorem 1.2 in HAL 00649954v1) prove a gap when the fixed field of the center has bounded local degree at a place. This gives the Weil gap for \(LK^{\mathrm{ab}}\) since the subgroup fixing \(L\) is central. It also covers adding CM torsion after a fixed finite enlargement defining the complex multiplication.
+
+Baker and Silverman \cite[{Theorems 0.1 and 4.1}]{BS04} give the abelian-target gap over \(K^{\mathrm{ab}}\) and use the reduction Frobenius polynomial. Galateau and Mah\'e \cite{GM17} give the sharp absolute elliptic degree bound in the Galois case. The rank question of G. Frey and M. Jarden \cite{FJ74} concerns a different invariant. A gap is compatible with infinite rank.
+
+For split multiplicative elliptic reduction over \(K^{\mathrm{ab}}\), Baker \cite[{\S{}5, Case 1}]{Bak03} treats bounded ramification indices in the Galois closures of the point fields. Pottmeyer \cite[{Theorems 1.2--1.3}]{Pot15} gives effective bounds for curves and associated Latt\`es maps with bounded indices at all prolongations in the individual point fields. Here even points of relative degree one can have arbitrarily large ramification. We use the classical Raynaud uniformization to control a whole orbit without restricting its tropical denominator in the deep case.
+
+\textbf{Method.} Conti and Terracini \cite[{Theorem 1 (Theorem 2.9)}]{CT25} use Sen's theorem, a normal closure hypothesis and a central element in their criterion for \(p\)-adic Lie extensions. We form the normal closures of high inertia themselves. Crystalline comparison controls Frobenius on the remaining quotient even when those closures have infinite index. The manuscripts of Conti--Terracini, Conti--Piras--Terracini and Sahu are cited for comparison only. No theorem from them is used.
+
+For clarity, unless otherwise indicated, statement numbers for published articles consulted in author versions refer to those versions. These are Amoroso--Terracini (arXiv:2403.03319v4), Frey (2021, arXiv:1712.04214v3 and 2022, arXiv:1810.09669v1), Habegger (arXiv:1109.5859v2), Plessis (arXiv:2103.07270v3) and Upton in \S{}2.1 (arXiv:1801.03056v1).
+
+\subsection{Structure of the argument}
+
+We use two different Galois groups. Adjoining the torsion of the target lets us change a set that is stable only modulo torsion into an actual stable set. This operation can enlarge the set quadratically. It still detects motion modulo torsion by a convexity argument. For a deeply ramified orbit we use this set, with no need to return to the smaller field. In the other case we must control a Frobenius power, and for this we have the required hypothesis only on the source. Passing back to the smaller field preserves the quadratic size bound.
+
+Section 2 constructs the two filtrations and proves the finite conjugacy assertion. Section 3 carries out the orbit operation. The local tools of \S{}4 give two ways to deal with the torus part of bad reduction. In \S{}5 we weight the coordinates according to their valuations, which can have arbitrarily large denominators. In \S{}6 we can instead bound those denominators and pay for a single multiplication. The resulting local conclusions are (12) and (13). Section 7 gives a height estimate from a determinant and a bound on consecutive zeros. Section 8 puts the estimates together.
+
+\section{Normal closures of local inertia and a Frobenius quotient}
+
+\subsection{A filtration of the larger group}
+
+Use \S{}1.2 with \(B\) absolutely simple or \(\mathbb G_m\), and all finite base changes there made. Write \(G_M=\mathrm{Gal}(\bar K/M)\) for \(K\subset M\subset \bar K\). Use fixed embeddings into local algebraic closures at each prolongation, and restrict the local Galois actions to \(\bar K\). At \(v\) write \(k=K_v\), \(q=p^f\) and \(e=e(k/\mathbb Q_p)\). Fix a prolongation. Upper groups of absolute inertia are \(I^u\). Put
+\[
+ F^+=F(B_{\mathrm{tors}}),\quad
+ \Gamma^+=\mathrm{Gal}(F^+/K),\qquad
+ \Gamma=\mathrm{Gal}(F/K).
+\]
+
+\begin{stmt}[normal closures of inertia]{Lemma 2.1}
+For a sufficiently large integer \(n_0\), set \(u_n=(n_0+n)e\) for \(n\ge-1\). Let \(U_n\) be the closed normal subgroup of \(\Gamma^+\) generated by the image of \(I^{u_n}\) and let \(V_n\) be its projection to \(\Gamma\). In particular \(U_{-1}\) is defined using \(I^{u_0-e}\). For every \(n\ge-1\) we have
+\[
+ U_n\text{ is pro-}p,\quad U_n\longrightarrow 1,\qquad
+                    [U_n:U_{n+1}]\le C.                             \tag{3}
+\]
+The convergence means eventual containment in every open identity neighbourhood. Also, the image of full inertia in \(\Gamma\) modulo \(V_0\) is finite.
+\end{stmt}
+
+\begin{proof}
+The local image of inertia on \(K^{\mathrm{ab}}\) is a compact abelian \(p\)-adic Lie group \(T\), a quotient of \(\mathcal O_k^\times\) by local reciprocity. The action of inertia on the prime-to-\(p\) torsion of \(A\) is trivial by good reduction. On the \(\ell\)-primary torsion of a semistable \(B\), \(\ell\ne p\), inertia acts through a pro-\(\ell\) group by the semistable inertia theorem (\cite[{Exp. IX, 3.5.2}]{SGA7}). Thus wild inertia acts trivially. For the multiplicative target this follows directly from unramifiedness. On \(L\) sufficiently high inertia acts trivially by finite local degree.
+
+Write \(G_p^+\) for the global joint image on the two \(p\)-adic Tate modules. Record \(\Gamma^+\) faithfully by its actions on \(L\), on \(K^{\mathrm{ab}}\), on these modules and on all prime-to-\(p\) torsion. Its closed subgroup with first and last coordinates trivial and abelian coordinate in \(T\) identifies with a closed subgroup of
+\[
+                  T\times G_p^+.
+\]
+This closed subgroup contains all \(U_n\) for \(n_0\) sufficiently large. Indeed global conjugation fixes the first and last identity coordinates, acts trivially on \(T\) and acts on the second factor of the display by all conjugations from \(G_p^+\).
+
+\textbf{Local comparison.} To realize the inertia image \(J\) in this product inside a local Lie extension, use the Tate representations of \(G_k\) together with the auxiliary character
+\[
+ G_k\longrightarrow G_k^{\mathrm{ab}}\simeq\widehat{k^\times}
+       \longrightarrow\mathcal O_k^\times\longrightarrow T.
+\]
+Project to units along a uniformizer, with the reciprocity convention making the composite agree on inertia with the original abelian action. This is the unit character of Lubin--Tate theory up to inversion, followed by the quotient. The joint image is compact \(p\)-adic Lie since \(T\) is a product of a finite group and finitely many copies of \(\mathbb Z_p\). Over the completion of the maximal unramified extension of \(k\) the resulting extension is totally ramified with group \(J\), unchanged absolute base index \(e\), perfect residue field and the same positive upper filtration. See Upton \cite[{Proposition 5.1(i)}]{Upt22}. Indeed in a finite Galois layer pass first to its maximal unramified subfield. A top uniformizer retains its Eisenstein polynomial over the completed unramified base, preserving the group order, lower breaks and hence the Herbrand function. Pass to inverse limits.
+
+Sen \cite[{\S{}1 and the theorem of \S{}4, p.~48}]{Sen72} (see also \cite[{Theorem 5.2}]{Upt22}) now gives a lattice \(\Lambda_0\) in \(\mathrm{Lie}(J)\) and an integer \(c\ge0\) such that for all sufficiently large \(n\)
+\[
+ \exp(p^{n+c}\Lambda_0)\ \subset\ \mathrm{im}(I^{ne})\
+                \subset\ \exp(p^{n-c}\Lambda_0).                    \tag{4}
+\]
+Indeed the shifts in upper numbering cost bounded shifts in the Lie index at spacing \(e\), and two exponential lattices are commensurable. If \(J\) is finite take the zero lattice.
+
+\textbf{Passage to normal closures.} Form the \(\mathbb Z_p\)-span \(\Lambda\) of the conjugates of \(\Lambda_0\) under \(G_p^+\), acting trivially on \(\mathrm{Lie}(T)\). Compactness bounds the conjugates inside one lattice, so \(\Lambda\) is finite free of some rank \(h\). Its rational span is an ideal of \(\mathrm{Lie}(T)\oplus\mathrm{Lie}(G_p^+)\). Indeed the first summand is central and differentiating invariance under the second group gives stability under brackets with the second summand.
+
+For \(m\) sufficiently large set \(E_m=\exp(p^m\Lambda)\). These are uniform pro-\(p\) groups with Frattini subgroup \(E_{m+1}\) and quotient identified by logarithm with \(p^m\Lambda/p^{m+1}\Lambda\). To see this, scale until brackets land in \(p\) times the scaled lattice (\(4\) times for \(p=2\)), and work in a convergent exponential chart. The Campbell--Hausdorff law is addition modulo the next lattice and defines a group on each such lattice, with commutators in \(E_{m+1}\) (in \(E_{m+2}\) at two). Indeed after increasing the initial scale all terms of order at least two in the analytic law land in \(p^{m+2}\Lambda\). Powering by \(p\) carries \(E_m\) bijectively onto \(E_{m+1}\). Inside a fixed sufficiently small \(E_m\), the subgroups \(E_{m+j}\) for \(j\ge0\) form a neighbourhood basis with successive indices \(p^h\). Lifts of a basis of the first quotient generate topologically, since their successive powers span all subsequent quotients. This proves the assertions by the powerful torsion-free criterion, including the Frattini formula \(E_m^p[E_m,E_m]=E_{m+1}\).
+
+The conjugates of \(\exp(p^m\Lambda_0)\) therefore generate \(E_m\) topologically, since their images span the Frattini quotient. For \(m=n_0+n+c\) each such conjugate lies in the closed subgroup recording \(U_n\) by (4). Thus the entire generated group lies there even if the abelian and Tate coordinates are dependent. The other inclusion follows from invariance of \(\Lambda\). In summary,
+\[
+ E_{n_0+n+c}\ \subset\ U_n\ \subset\ E_{n_0+n-c},
+ \qquad [U_n:U_{n+1}]\le p^{(2c+1)h}.
+\]
+Choose \(n_0\) so all comparisons hold from \(n=-1\) onwards. The inclusions prove (3) since the recording map on the closed subgroup is a homeomorphism onto its image. Finally the image of \(I^{u_0}\) is open in \(J\) by (4). In \(\Gamma\) we discard the target, so only the finite local action on \(L\) remains to be accounted for beyond the projection of \(J\), the prime-to-\(p\) source torsion being unramified. This proves finite inertia modulo \(V_0\).
+\end{proof}
+
+\subsection{The Frobenius quotient on the smaller group}
+
+Let \(\Phi\) lift the arithmetic Frobenius of \(k\), acting by the \(q\)-power map on the algebraic residue field. For some fixed \(b>0\) the image of \(\Phi^b\) has a finite conjugacy class in
+\[
+                                  \Gamma/V_0.                       \tag{5}
+\]
+We work on \(F\) here. The analogous claim on \(F^+\) would require further argument and is unnecessary.
+
+Project to \(G_p\), the image on \(T_p A\), with Lie algebra \(\mathfrak g\). The closed group \(V_0\) is recorded inside \(T\times G_p\) as above. Set
+\[
+ \mathfrak j=\{X\in\mathfrak g:(0,X)\in\mathrm{Lie}(V_0)\}.
+\]
+Global conjugation preserves this subspace, so it is an ideal by differentiation. For the Lie algebra \(\mathfrak i\) of local inertia on \(T_p A\), we have \([\mathfrak g,\mathfrak i]\subset\mathfrak j\). Indeed by (4) the Lie algebra of \(V_0\) has second projection containing \(\mathfrak i\). For a lift \((t,X)\) of any direction of \(\mathfrak i\), conjugate by elements over all of \(G_p\) and differentiate. The first coordinate is unchanged, giving \((0,[Y,X])\) for every \(Y\in\mathfrak g\). In particular the derivative of the inertia action on \(W=\mathfrak g/\mathfrak j\) vanishes. Its inertia action is finite, since compact Lie groups of dimension zero are finite.
+
+\textbf{Crystalline Frobenius.} Take \(V=T_pA\otimes\mathbb Q_p\) with its covariant action, so \(V^\vee=H^1_{\mathrm{\acute{e}t}}(A_{\bar k},\mathbb Q_p)\). Good reduction and the tensor, dual and exactness properties of crystalline comparison give crystallinity of \(V^\vee\), \(V\), \(\mathrm{End}(V)\) and its local subquotient \(W\). Write \(\psi\) for the endomorphism lifting the \(m\)-th power of \(q\)-Frobenius. It extends over the good model by the N\'eron mapping property and is an isogeny by specialization on prime-to-\(p\) Tate modules.
+
+On crystalline cohomology of the special fibre \(\varphi\) is pullback by absolute \(p\)-Frobenius, semilinear for Witt Frobenius. Iterating \(f\) times therefore gives linear pullback by \(q\)-Frobenius. By functorial comparison on first cohomology,
+\[
+ \varphi^{fm}|_{D_{\mathrm{cris}}(V^\vee)}=D_{\mathrm{cris}}(\psi^*),
+ \qquad
+ \varphi^{fm}|_{D_{\mathrm{cris}}(V)}=D_{\mathrm{cris}}(\psi_*^{-1}).
+\]
+The inverse in the second formula comes from the dual Frobenius. On \(D_{\mathrm{cris}}(\mathrm{End}(V))\) the iterate thus acts by the image of conjugation by \(\psi_*^{-1}\). Since \(\psi\) is defined over \(K\), this conjugation fixes \(G_p\) pointwise and therefore acts as the identity on \(\mathfrak g\). Apply the functor to the inclusion and then the quotient to get \(\varphi^{fm}=1\) on \(D_{\mathrm{cris}}(W)\).
+
+\textbf{Unramified periods.} Here is the descent explicitly. Pass to a finite Galois extension \(k'/k\) killing the finite inertia action on \(W\). Write \(k_0,k'_0\) for the maximal unramified subfields and \(P_0=\operatorname{Witt}(\overline{\mathbb F}_p)[1/p]\) for the fraction field of the residue Witt vectors. Inside \(B_{\mathrm{cris}}\otimes_{\mathbb Q_p}W\) we have
+\[
+ k'_0\otimes_{k_0}D_{\mathrm{cris},k}(W)
+ =D_{\mathrm{cris},k'}(W)=(P_0\otimes_{\mathbb Q_p}W)^{G_{k'}}.
+\]
+The first equality follows since the old invariant basis remains a period basis. The second follows by unramified semilinear descent (\cite[{\S{}5.1.5}]{Fon94}), since \(W|_{G_{k'}}\) is unramified and \(P_0\subset B_{\mathrm{cris}}\). In particular these invariants span after extension to \(P_0\). Inertia of \(k\) fixes the left side pointwise since it fixes \(k'_0\). On \(P_0\) it also acts trivially, so it fixes \(W\). This proves directly the unramifiedness of a crystalline representation with finite inertia.
+
+Now take the same period formula over \(k\). On the invariant basis \(\varphi^f\otimes 1\) acts as \(1\otimes\rho_W(\Phi)^{-1}\), since arithmetic Frobenius \(\Phi\) acts diagonally and on \(P_0\) is the \(f\)-fold Witt Frobenius. Iterating \(m\) times and using the spanning property gives \(\rho_W(\Phi)^m=1\). We can therefore choose \(b\) so that \(\Phi^b\) is trivial on \(W\), is trivial on \(L\) locally, and acts on all prime-to-\(p\) torsion of \(A\) by a power of the fixed endomorphism. For the last assertion use good reduction and specialization. Its action there is central in the global image. For \(A=0\) the Lie argument is empty.
+
+Finally take \(g\) in a sufficiently small open subgroup of \(G_p\), writing \(g=\exp X\). With \(s\) the \(p\)-component of \(\Phi^b\), the logarithm of \(s g s^{-1}g^{-1}\) belongs to \(\mathfrak j\) because \(\mathrm{Ad}(s)X=X\) modulo this ideal. Indeed the Campbell--Hausdorff series for \((\mathrm{Ad}(s)X)*(-X)\) projects to \(\bar X*(-\bar X)=0\). It is sufficiently small that its exponential paired with the identity on \(T\) belongs to \(V_0\), by the closed Lie subgroup theorem. At all other torsion coordinates the commutator is trivial, as it is on \(K^{\mathrm{ab}}\) and \(L\). Thus the preimage in \(\Gamma\) of this open subgroup centralizes the class modulo \(V_0\). This proves (5). In particular the proof allows a positive-dimensional quotient left over after high inertia and does not assume the local inertia Lie algebra generates the entire global group.
+
+\subsection{Comparison theorems used above}
+
+For good reduction comparison and functoriality use Tsuji \cite{Tsu99} and his survey \cite[{Theorem 1.1}]{Tsu02}. For the finite-field Frobenius on crystalline cohomology see Katz and Messing \cite[{\S{}\S{}I--II}]{KM74}. The iterate used above follows from composing Frobenius pullbacks, without any comparison of characteristic polynomials. For unramified periods and the crystalline tensor category see Fontaine \cite[{\S{}\S{}5.1.5--5.1.7, pp.~156--158}]{Fon94}. For local Lie theory see Serre \cite{Ser92} and Dixon, du Sautoy, Mann and Segal \cite[{Chapters 4 and 9, especially Theorems 9.6 and 9.10}]{DDMS99}.
+
+\section{Removing torsion translations}
+
+\subsection{Two orbits}
+
+Put \(G=G_K\), \(H=G_F\) and \(H^+=G_{F^+}\). Both subgroups are normal in \(G\). Write \(\widetilde U_n\) for the preimage of \(U_n\) in \(G\), and \(\widetilde V_n\) for the preimage of \(V_n\). In particular \(\widetilde V_n=H\widetilde U_n\). Let \(P\) be the given point of infinite order and put
+\[
+       D=|HP|,\quad O=H^+P,\quad M=B(\bar K)_{\mathrm{tors}},
+           \qquad \pi:B(\bar K)\longrightarrow B(\bar K)/M.
+\]
+Here \(O\) has at most \(D\) elements and \(H^+\) fixes \(M\) pointwise, including for the multiplicative group. Let \(n\ge0\) be least such that \(\widetilde U_n\) stabilizes \(\pi(O)\) as a set. This exists by (3) since the stabilizer contains \(H^+\) and is open.
+
+There is a single \(\sigma\in G\), chosen independently of \(P\), acting on \(M[p^\infty]\) by multiplication by an integer \(a>1\) and commuting modulo \(H^+\) with \(\widetilde U_0\). In fact take an integer \(a_0=1+p^l\) sufficiently close to one and realize the scalar \(a_0\) on the \(p\)-adic Tate module of \(A\times B\) for abelian \(B\), by Bogomolov's homothety theorem. Use \(a=a_0\). For the multiplicative case apply it to \(A\) if nonzero and use \(a=a_0^2\) by the Weil pairing of a polarization (on rational Tate modules). If \(A=0\) here, simply use openness of the cyclotomic image. On \(L\) and on prime-to-\(p\) torsion, \(U_0\) is trivial, so commutation at these coordinates is automatic. On \(K^{\mathrm{ab}}\) it is automatic as well. No independence of the different prime components of the global image is required, and we do not prescribe \(\sigma\) on \(L\).
+
+\subsection{Translation and cancellation}
+
+Consider the set of \textbf{all} pair differences
+\[
+                    S=\sigma O-[a]O.
+\]
+Every element has infinite order since torsion translation preserves height, while multiplication by \(a\) strictly increases the positive height of \(P\). Each height is at most \(C h_B(P)\). We have
+\[
+ \widetilde U_n S=S,\qquad
+ \widetilde V_n S\subset HS\subset\sigma(HP)-[a](HP),\qquad
+                         |HS|\le D^2.                               \tag{6}
+\]
+Indeed for \(\gamma\in\widetilde U_n\) one has \(\gamma O=O+T_\gamma\) for a torsion point \(T_\gamma\). To see this, match one point modulo torsion and apply \(H^+\) on both sides, using normality and its trivial torsion action. The ambiguity is the subgroup \(C_0\subset M\) of translations preserving \(O\), finite since it injects into \(O\) by the translate of a fixed element. It is stable under \(\widetilde U_n\) by the translation identity. Thus the classes of \(T_\gamma\) form a continuous cocycle in \(M/C_0\). Continuity follows from finiteness of the orbit of the set. This cocycle factors through \(U_n\) because \(H^+\) preserves \(O\) and fixes \(M\). On the prime-to-\(p\) part it is an ordinary homomorphism since \(U_n\) acts trivially there. Its image is finite and trivial by the pro-\(p\) property of (3). Consequently choose each \(T_\gamma\) in \(M[p^\infty]\) by the primary decomposition. No uniqueness or consistent choice is needed.
+
+Commutation modulo \(H^+\) now gives
+\[
+ \gamma S=\sigma(\gamma O)-[a](\gamma O)
+         =(\sigma O+[a]T_\gamma)-([a]O+[a]T_\gamma)=S.
+\]
+For the first equality, both \(O\) and its translates by \(G\) are stable as sets under \(H^+\). For the remaining assertions of (6), use \(\widetilde V_n=H\widetilde U_n\) and normality of \(H\). In particular \(HS\) is \(\widetilde V_n\)-stable. This step is needed even when \(A=0\), since \(H\) need not fix the torsion of a second variety \(B\).
+
+\subsection{Detection on the small orbit}
+
+For \(t\in\widetilde U_0\),
+\[
+              t\pi(O)\ne\pi(O)\quad\Longrightarrow\quad
+              t\pi(S)\ne\pi(S).                                    \tag{7}
+\]
+Work in the finite-dimensional real vector space obtained from the rational span of the classes of all global conjugates of \(P\). The subgroup generated by these classes injects into this space by torsion-freeness, and the Galois action on this span factors through a finite group. Give it a Galois-invariant Euclidean norm by averaging. All points of \(\pi(O)\) have the same positive norm, so each is an exposed point of its convex hull \(C\). The same holds for \(tC\).
+
+The hull of \(\pi(S)\) is the Minkowski sum \(\sigma C+(-a C)\), where \(-aC\) denotes the scalar image. If it is \(t\)-stable, then \(\sigma(tC)+(-a\,tC)=\sigma C+(-a C)\) because \([t,\sigma]\in H^+\). For a compact convex set \(X\) write \(h_X\) for its support function on the unit sphere. Taking support functions and the supremum norm of the difference yields
+\[
+ \|h_{tC}-h_C\|_\infty
+ =\|h_{\sigma(tC)}-h_{\sigma C}\|_\infty
+ =a\|h_{tC}-h_C\|_\infty .
+\]
+The first equality uses orthogonality, the second additivity and reflection of the argument on the sphere. Since \(a>1\), the hulls coincide. Their exposed points then coincide, proving (7). Thus for a moving \(t\) there is \(x\in tS\) with \(\pi(x)\notin\pi(S)\). We do not assert that the whole of \(tS\) is disjoint from \(S\) modulo torsion.
+
+For the homothety theorem see Bogomolov \cite{Bog80} and \cite[{\S{}2, Theorem 3}]{Bog81}. The exact homothety assertion used here is also stated in Galateau and Mart\'{\i}nez \cite[{Theorem 1.4}]{GM23}.
+
+\section{Local coordinates at arbitrary reduction}
+
+\subsection{The uniformization}
+
+At the fixed place of \S{}2 write \(w\) for the extension of the valuation to \(\bar k\), normalized by \(w(p)=1\). In the abelian case take split semistable reduction with the periods defined over \(k\). Use the Raynaud extension and analytic uniformization
+\[
+ 0\longrightarrow \mathbb G_{m,\mathcal O_k}^{\,r}
+ \longrightarrow\mathcal E\longrightarrow\mathcal C\longrightarrow0,
+ \qquad B^{\mathrm{an}}=E^{\mathrm{an}}/\Lambda,                        \tag{8}
+\]
+where \(\mathcal C\) is an abelian scheme of dimension \(g-r\), \(E\) is the generic fibre of \(\mathcal E\) and \(\Lambda\subset E(k)\) is a lattice of rank \(r\). Denote the quotient by \(u\). Write \(r\) here for the torus rank. The group of points of the extension is written additively. Torus coordinates are written multiplicatively.
+
+For the extension and periods use Raskind and Spiess \cite[{Theorem 4.4.1, p.~26}]{RS00}. After the finite unramified torus splitting extension, part (iv) gives the periods in \(E(k)\) and \(E(k')/\Lambda\simeq B(k')\) for every finite \(k'/k\). This uses semi-abelian reduction alone. See also Faltings and Chai \cite[{Chapters II--III, in particular III.8.1}]{FC90}. Over a complete algebraically closed field see Bosch and L\"utkebohmert \cite[{Theorem 8.8(b)--(c)}]{BL84} for the analytic covering and discrete kernel. For the valuation homomorphism and full period lattice see Gubler \cite[{\S{}\S{}4.1--4.2}]{Gub10}, over such a field, citing Bosch and L\"utkebohmert \cite[{Theorem 1.2}]{BL91}. All these data are local. No period need be algebraic over the global field.
+
+For any finite \(k'/k\), a point \(x\in B(k')\) has a lift \(z\in E(k')\). Every lift is rational over \(k'\) since periods are \(k\)-rational. Equivalently, a stabilizer acts on a lift by translations by a discrete torsion-free group and its compact image there is zero. The map
+\[
+                    \operatorname{val}:E(\bar k)\longrightarrow\mathbb Q^r
+\]
+is given by the valuations of torus coordinates relative to local integral sections over \(\mathcal C\). The projection extends integrally by properness, and integral sections exist on open neighbourhoods since a split torus torsor is a tuple of line bundles with zero sections removed. Changes of section involve units. To see additivity, observe that for each finite extension the sequence on integral points surjects onto the abelian part by triviality of the Picard group of the integer ring. Subtracting such a lift leaves a torus point unique modulo integral torus points. Hence the kernel consists of integral points and the value group on \(k'\) is \((e_{k'}^{-1}\mathbb Z)^r\), where \(e_{k'}\) is the absolute ramification index.
+
+The intersection of the discrete closed period lattice with the compact group \(\mathcal E(\mathcal O_k)\) is finite, hence trivial by torsion-freeness. Thus \(\operatorname{val}(\Lambda)\) has rank \(r\) in \((e^{-1}\mathbb Z)^r\), so has fixed finite index \(c_0\). In particular each \(x\in B(k')\) has
+\[
+       [m]x=u(z_0),\qquad z_0\in\mathcal E(\mathcal O_{k'}),
+                  \qquad m=c_0 e_{k'}/e.                           \tag{9}
+\]
+Indeed subtract a period from \([m]z\). This \emph{linear} cost in ramification index does not involve the residue degree or a power of the index depending on torus rank. We take \(c_0=1\) in rank zero.
+
+\subsection{Comparing two lifts}
+
+Write \(\mathfrak m_s=\{b\in\mathcal O_{\bar k}: w(b)\ge s\}\) for \(s>0\). An integral point of \(\mathcal E\) has formal depth at least \(s\) if it equals the identity modulo \(\mathfrak m_s\). Equivalently every smooth parameter at zero has valuation at least \(s\). Depth is preserved as a lower bound by every integer multiplication.
+
+Take two lifts with base points reducing to the same point on \(\mathcal C\). On an affine integral neighbourhood of that point trivializing the torsor choose finitely many algebra generators \(b_j\) for the base and torus coordinates \(z_i\). If the differences of the \(b_j\) have valuation at least \(s\) and all ratios of corresponding \(z_i\) are congruent to one modulo \(\mathfrak m_s\), the group difference of the lifts has formal depth at least \(s\). To see this, let \(\rho_i\) be the common valuation of the two \(i\)-th torus coordinates. Translate both lifts by the same torus point with valuations \(-\rho_i\). They now lie in the integral chart with unit torus coordinates and coincide modulo \(\mathfrak m_s\) by the assumptions on generators and ratios. The group difference morphism over \(\mathcal O_k\) gives the identity modulo \(\mathfrak m_s\). Common translation has left the difference unchanged. For all inertia conjugates of a single lift the same neighbourhood and coordinates can be used since the reductions of the base point coincide. One can choose the neighbourhood over \(\mathcal O_k\) at the underlying closed point, so inertia fixes its functions.
+
+In the multiplicative target case use \(\mathcal E=\mathbb G_m\) and \(u\) the identity. There are no base coordinates, and formal depth of the difference means \(w(x/y-1)\ge s\). Formula (9) is only used for the proper target.
+
+\subsection{Amplification into a fixed analytic disc}
+
+Take any sufficiently small fixed analytic polydisc at the origin of \(B\) over \(k\) with all integer multiples of points in a smaller disc staying in the given disc. Such discs exist by shrinking and scaling analytic group coordinates so that the group law and inverse at zero have integral coefficients. By continuity of the analytic homomorphism \(u\), the image of sufficiently high fixed formal depth on \(\mathcal E\) is contained in the smaller disc. This uses continuity only at the identity, never at a moving tropical coordinate.
+
+If a lift difference has depth \(s>0\), its multiple by \(p\) has depth at least
+\[
+                           \min(ps,s+1/e).                          \tag{10}
+\]
+Indeed modulo \(p\) the multiplication map on the smooth group has zero differential everywhere by translation from the identity. Thus its formal series modulo \(p\) involve only monomials in \(p\)-th powers, the formal factorization through relative Frobenius. This works over \(\mathcal O_k/(p)\) even if it is nonreduced, since an exponent prime to \(p\) is a unit there. Every lifted monomial either has total degree at least \(p\) or gains at least one in coefficient valuation and has positive degree. This even gives \(\min(ps,s+1)\), implying (10). Thus from depth at least \(c D^{-2}\) we reach the fixed disc by multiplying by a common \(p^j\le C D^2\). Until depth \(1/(e(p-1))\) the lower bound grows by a factor \(p\), then by \(1/e\) per step. The constants depend only on the fixed local data, \(c\) and the disc. This argument applies even at \(p=2\).
+
+\section{Deep ramification and a weighted polynomial}
+
+\subsection{Relative displacement at a ramified base}
+
+Let \(w(p)=1\) as in \S{}4.1. A prolongation to the global algebraic closure is represented by a local embedding. We read local Galois elements by restriction along that embedding. For \(0<u<v'\), \(t\in I^{v'}\) and \(z\ne0\) algebraic over \(k\), we have
+\[
+ w(t z/z-1)\ \ge\ \frac{1}{e}\int_u^{v'}\frac{ds}{|I^s z|}
+             \ \ge\ \frac{v'-u}{e\,|I^u z|}.                      \tag{11}
+\]
+Here \(e\) is the absolute ramification index of \(k\). For a proof take a finite Galois extension containing \(z\), then pass in the base to its maximal unramified subfield. This preserves \(e\) and the positive upper filtration. The resulting totally ramified group \(G_0\) has order \(m_0\). Let \(H_0\) be the stabilizer of \(z\) and \(\varpi\) a top uniformizer. If \(t\in H_0\) the left side of (11) is infinite. Otherwise take \(i(s)=em_0\,w(s\varpi-\varpi)\). Write \(\pi_0\) for the constant term of \(P_0(X)=\prod_{h\in H_0}(X-h\varpi)\), a uniformizer of the intermediate field. All coefficients of \(P_0\) are integral polynomials in \(\pi_0\) over the unramified base, so each coefficient of \(P_0-tP_0\) has valuation at least \(w(t\pi_0-\pi_0)\). Equality holds on the constant coefficient alone after evaluation at \(t\varpi\), since each positive-degree term gains strictly. As \((tP_0)(t\varpi)=0\),
+\[
+          em_0\,w(t\pi_0-\pi_0)=em_0\,w(P_0(t\varpi))=\sum_{h\in H_0}i(h^{-1}t).
+\]
+Writing \(z\) as a unit times any integral power of \(\pi_0\) bounds its relative displacement below by \(w(t\pi_0-\pi_0)-|H_0|/(em_0)\). This follows for the unit by the same polynomial argument, and for negative powers by taking inverses of units. For the lower groups \(G_y\) take the ceiling convention. Since \(t\notin H_0\), each element \(s\) of \(H_0t\) is nonidentity and has \(i(s)\ge1\). The set of \(y\ge0\) with \(s\in G_y\) has length \(i(s)-1\). Thus subtracting \(|H_0|\) from the sum of displacements gives, after normalization, the lower bound
+\[
+                (em_0)^{-1}\int_0^\infty |H_0t\cap G_y|\,dy.
+\]
+On the chosen upper interval the coset has intersection of size \(|H_0\cap G_y|\) since \(t\in G_y\). The Herbrand change is \(ds=|G_y|\,dy/m_0\). Upper numbering respects quotients. These facts give (11), including for nonnormal point fields. See Serre \cite[{IV \S{}3}]{Ser79} for passage to quotients. Proposition 3 of \cite[{IV \S{}1}]{Ser79} is the normal-subgroup prototype for the displacement calculation. Here we have given the calculation for a stabilizer \(H_0\) without assuming normality.
+
+\subsection{A polynomial for one local orbit}
+
+Suppose \(Z\) is a nonempty finite set of lifts in \(E(\bar k)\) among the inertia conjugates of one lift, and \(z\in Z\). Suppose the orbit of \(Z\) \textbf{as a set} under \(I^u\) has size at most \(C_1\), and \(t\in I^{u+e}\). Then some \(z'\in tZ\) has \(z-z'\) of formal depth at least \(1/(C_1|Z|)\).
+
+Use the coordinates of \S{}4.2, chosen over the base at the common reduction point of the abelian projections. Combine all \(b_j\) and all \(z_i\) into the tuple \(a=(a_1,\ldots,a_l)\). Let \(r_j=0\) for base functions and let \(r_j\) be the common valuation for a torus coordinate on this inertia orbit. With indeterminates \(Y,T_1,\ldots,T_l\), set
+\[
+        f_Z(Y,T)=\prod_{\zeta\in Z}\left(Y-\sum_j T_j a_j(\zeta)\right).
+\]
+Use the Gauss valuation on polynomials in the \(T_j\) assigning weight \(-r_j\) to \(T_j\). This is the minimum of valuation of coefficient minus \(\sum_j\nu_j r_j\) over monomials \(T^\nu\). It is multiplicative in the additive valuation convention, by rescaling in an algebraic extension and reducing the product over the residue field. The rescaling is only used to justify multiplicativity. No rescaling enters the Galois action on coefficients.
+
+Each coefficient of \(Y^i T^\nu\) has valuation at least \(\sum_j\nu_j r_j\) and at most \(C_1\) images under \(I^u\). Thus in \(f_{tZ}-f_Z\) it has valuation at least \(\sum_j\nu_j r_j+1/C_1\) by (11), with zero coefficients harmless. Substitute \(Y=\sum T_j a_j(z)\), of Gauss valuation at least zero. The second polynomial vanishes. The valuation of the first is at least \(1/C_1\), and is the sum over \(z'\in tZ\) of
+\[
+                    \min_j\{w(a_j(z)-a_j(z'))-r_j\}.
+\]
+If the product vanishes there is an exact match. Otherwise some term is at least the claimed bound. This controls \textbf{all} torus ratios and base differences for the same partner, proving the assertion by \S{}4.2. Negative torus valuations cause no loss.
+
+\subsection{Deep case of (1) and (2)}
+
+Let \(n\ge1\) in \S{}3.1. Since \(U_{n-1}\) is generated topologically by conjugates of the image of \(I^{u_{n-1}}\), some such element \(t\) moves \(\pi(O)\). The set has open and closed stabilizer. Regard \(t\) as an absolute element at the associated prolongation. By (7) choose \(x\in tS\) with \(\pi(x)\notin\pi(S)\).
+
+Let \(w_0\) be the prolongation just chosen. Give prolongations the push-forward of Haar probability by \(g\mapsto gw_0\) on \(G\). The class of \(t\) in \(U_{n-1}/U_n\) has orbit of size at most \(C\) by (3). Its stabilizer in \(G\) is closed of measure at least \(1/C\), so the image of that stabilizer is compact and has push-forward measure at least \(1/C\). For each \(w=gw_0\) in that image choose such a stabilizing \(g\). Then \(\tau=gtg^{-1}\in I_w^{u_{n-1}}\) and \(\tau^{-1}t\in\widetilde U_n\). In particular \(\tau^{-1}tS=S\). Also \(tS\) is stable under \(\widetilde U_n\) by normality.
+
+Take \(u=u_{n-1}-e=u_{n-2}>0\). In the local absolute group let \(J=I_w^u\cap\widetilde U_n\), meaning the preimage intersection under restriction. Its index in \(I_w^u\) is at most \([U_{n-2}:U_n]\le C^2\) by (3), including \(n=1\) by the definition of \(U_{-1}\).
+
+Take a lift \(z\) of \(x\) in the local uniformization and \(Z=Jz\). By rationality of the periods and the lifting assertion of \S{}4.1, \(|Z|=|Jx|\le |tS|\le D^2\). The orbit of \(Z\) as a set under \(I_w^u\) is bounded by the index just proved. Apply \S{}5.2 to \(\tau^{-1}\) and \(Z\). The image of \(\tau^{-1}Z\) lies in \(S\). Thus at this prolongation some \(y\in S\) has \(x-y\) represented by a formal point of depth at least \(cD^{-2}\). Each such difference is nontorsion, independently of the choice of \(y\).
+
+There are at most \(D^2\) candidates for \(y\). By (10) and the union bound, there is one global nontorsion point \(R=[p^j](x-y)\) such that
+\[
+ h_B(R)\le C D^4 h_B(P),\qquad
+ \Pr_w(R\text{ lies in the fixed disc})\ge cD^{-2}.                \tag{12}
+\]
+All disc conditions are tested on fixed algebraic points and are measurable on finite levels, since the disc is over \(K_v\). The same conclusion follows by counting the conjugators themselves. For the multiplicative target the height cost in (12) is only \(CD^2\), since powering scales height linearly.
+
+\section{The shallow case over the original field}
+
+\subsection{From the small orbit to the larger orbit}
+
+Suppose \(n=0\) in \S{}3.1 and fix \(x\in S\). The set \(X=HS\) is stable under \(\widetilde V_0\), and \(|X|\le D^2\). At every prolongation of \(v\) the full inertia image modulo \(\widetilde V_0\) has order at most a fixed constant by \S{}2.1. Thus the inertia orbit of \(x\) has size at most \(C D^2\). Equivalently the local field \(k(x)\) has absolute ramification index at most \(C D^2\), by the inertia orbit formula, with no normality condition. The equality of the relative index with the orbit size follows by passing to a Galois closure and the maximal unramified base.
+
+Take \(\phi=\Phi^b\) as in (5), with residue action the \(Q=q^b\) power map. At each prolongation \(w\) take the corresponding conjugate \(\phi_w\). For each fixed \(j\ge1\) there are at most \(C D^2\) possibilities for \(\phi_w^j x\) as a \textbf{global} algebraic point. Indeed the conjugates of \(\phi\) belong to at most \(C\) cosets modulo \(\widetilde V_0\), hence the same holds for their \(j\)-th powers. The orbit under \(\widetilde V_0\) is inside \(X\). We use the original field \(F\) for this argument, even if torsion of the target is not defined there.
+
+\subsection{Frobenius on the semiabelian fibre}
+
+For an abelian target put
+\[
+  f(T)=f_{\bar C,Q}(T)\,(T-Q)^\epsilon,\qquad
+  \epsilon=\begin{cases}1 & r>0,\\ 0 & r=0.\end{cases}
+\]
+Here \(f_{\bar C,Q}\) is the integral characteristic polynomial of the \(Q\)-power Frobenius on the abelian part of (8), taken as \(1\) in dimension zero. The degree \(d=2(g-r)+\epsilon\) is at most \(2g\) and positive. The absolute values of all roots are \(\sqrt Q\) or \(Q\), by the Weil theorem. Thus \(f\) has no root of unity as a root. It annihilates the \(Q\)-power Frobenius of the special fibre of \(\mathcal E\) as a group endomorphism. Indeed the first factor maps into the split torus by Cayley--Hamilton and faithfulness of the abelian Tate module, and the second kills the torus when present. Compare \cite[{Theorem 4.1}]{BS04} for the good reduction polynomial.
+
+For each \(w\) take \(k'=k(x)\) in that embedding, and \(m=c_0 e_{k'}/e\) as in (9). We get \(1\le m\le C D^2\) and \([m]x=u(z_0)\) with \(z_0\) integral over \(k'\). Then \(f(\phi_w)z_0\) reduces to the identity. We need a lower bound on depth taking account of the fact that the compositum of all conjugates of \(k'\) might have large ramification. In fact \(\phi_w\) need not preserve \(k'\). The following congruence argument avoids any compositum loss.
+
+Let \(s=1/e_{k'}\). Reduction of \(\mathcal O_{k'}\) into \(\mathcal O_{\bar k}/\mathfrak m_s\) has image its residue field. This is the canonical copy obtained from the maximal unramified extension, since unramified representatives of each residue class differ from the original elements by valuation at least \(s\). The same holds simultaneously for every conjugate of \(k'\) and for \(\mathcal O_k\). Formally, the residue map from \(\mathcal O_{\mathbb Q_p^{\mathrm{nr}}}\), the integers in the maximal unramified extension of \(\mathbb Q_p\), induces an embedding of \(\overline{\mathbb F}_p\) into \(\mathcal O_{\bar k}/\mathfrak m_s\) because \(0<s\le1\). All the \(\phi_w^j z_0\) therefore reduce modulo \(\mathfrak m_s\) to their ordinary residue points via this very same embedding. The group operations agree after base change. The special-fibre relation consequently holds modulo \(\mathfrak m_s\). Thus \(f(\phi_w)z_0\) has formal depth at least \(cD^{-2}\).
+
+For every such choice, \([m]f(\phi_w)x\) is nontorsion. The orbit span of \(\pi(x)\) has finite Galois action and the polynomial \(f\) is relatively prime to \(T^h-1\) for every \(h\ge1\). Hence \(f(\phi_w)\) is invertible on that rational span. The possible tuples \((m,\phi_w x,\ldots,\phi_w^d x)\) number at most \(C D^{2d+2}\). Choose the common \(p^j\le C D^2\) of \S{}4.3. By the union bound one nontorsion point \(R=[p^j m]f(\phi_w)x\) satisfies
+\[
+         h_B(R)\le C D^8 h_B(P),\qquad
+       \Pr_{w'}(R\text{ lies in the fixed disc})\ge cD^{-4g-2}.     \tag{13}
+\]
+The coefficients and degree of \(f\) are fixed. The two powers \(D^4\) in the height cost come respectively from \(m\) and amplification. A tuple is needed only to certify the existence of a fixed point meeting the disc condition, so arbitrary local choices introduce no measurability issue.
+
+\subsection{The multiplicative target}
+
+If \(w(x)\ne0\) at a fraction at least \(1/2\) of the prolongations, then \(|w(x)|\ge cD^{-2}\) there by the ramification index bound. Summing local contributions to \(h(x)+h(1/x)\) gives \(h_B(P)\ge cD^{-2}\) by the height bound for \(x\). Otherwise \(x\) is a unit at a fraction at least \(1/2\). At such \(w\), the same residue argument gives \(w(\phi_w(x)/x^Q-1)\ge cD^{-2}\). The ratio is nontorsion since \(T-Q\) has no root of unity. It has at most \(CD^2\) possibilities as a global point. Amplifying and choosing one by the union bound gives (12) with the improved cost \(C D^2 h_B(P)\), exactly as for the deep multiplicative case.
+
+\section{A height estimate from an identity disc}
+
+\subsection{The assertion}
+
+Let \(B\) be an absolutely simple abelian variety of dimension \(g\ge1\), with a fixed symmetric very ample line bundle \(\mathcal L\), or take \(B=\mathbb G_m\) with \(g=1\) and \(\mathcal L=\mathcal O(1)\) on its compactification \(\mathbb P^1\). Denote the resulting projective variety by \(Z\). Put \(\beta =2\) in the abelian case and \(\beta =1\) in the multiplicative case. At our fixed finite place there is a small analytic disc (a polydisc in higher dimension) about the identity such that for every nontorsion point \(R\) with probability at least \(\delta>0\) of lying there over the prolongations of \(v\),
+\[
+           h_B(R)\ \ge\
+      c\,\frac{\delta^{\beta g+1}}{\log(2/\delta)^{\beta g}}.                 \tag{14}
+\]
+Probability is Haar probability on conjugating the chosen prolongation, equivalently the normalized local-degree distribution over the fixed place. All constants here may depend on \(K,B,\mathcal L,v\). No uniformity over varieties, and no good reduction, is required.
+
+In the multiplicative application Habegger \cite[{\S{}7}]{Hab13} uses Bilu equidistribution to overcome the archimedean \(\log 2\) loss in a direct product formula estimate. Here we evaluate many sections together. After normalization the cost at infinity is \(O(\log(2k)/k)\), which can be made small relative to \(\delta\) independently of the degree of the point.
+
+\subsection{A basis with logarithmic norm cost}
+
+Write \(\varphi =[2]\) on the projective variety, extending by squaring on the projective line. Rigidify the line at the identity and fix a rigidified isomorphism \(\varphi^*\mathcal L\simeq\mathcal L^{q_0}\), \(q_0 =2^\beta\). Use the canonical metric at each place. To recall its construction, start with the metric from an embedding by \(\mathcal L\), normalized at the identity, and iterate taking the \(q_0\)-th root of the pulled-back metric under this isomorphism. The sup distance on log ratios contracts by \(1/q_0\). The first difference is bounded by compactness on the projective analytic space, using the Berkovich space at finite places. Outside finitely many places the model, morphism and isomorphism spread out with an integral rigidification, so the model metric already works. This gives continuous metrics, isometric pullback and height \(\lim_{n\to\infty}q_0^{-n}h_{\mathcal L}(\varphi^n P)\) by uniform convergence, exactly the selected canonical height. For background see Zhang \cite[{\S{}2, Theorem 2.2}]{Zha95}.
+
+For every large \(k\) there is a \(K\)-basis of \(H^0(Z,\mathcal L^k)\) whose log sup norms at each place \(w\) are at most \(C_w\log(2k)\) with \(C_w=0\) outside a fixed finite set. Indeed the graded section ring is finite as a module over its pullback by \(\varphi\). For each residue \(0\le j<q_0\) the part in degrees \(q_0 m+j\) is the section module of the coherent sheaf \(\varphi_*\mathcal L^j\) twisted by \(\mathcal L^m\), by the projection formula. Finiteness follows from Serre's theorem on coherent sheaves and ample twists, or by the usual section module theorem in projective space. Choose fixed homogeneous module generators. In degree \(k\) the space is spanned by products of one generator and one pullback of a section of degree at most \(k/q_0\). Repeat until degree zero. Select a basis from the spanning products. Each is a product of \(O(\log(2k))\) factors pulled back along iterates of \(\varphi\), having norms bounded by those of the original generators. The finitely many generators extend integrally away from a fixed finite set. This proves the norm assertion.
+
+\subsection{A bound on the number of consecutive zeros}
+
+For some fixed \(C_0\) no nonzero section in degree \(k\) vanishes at all the first \(M=\lceil C_0 k^g\rceil\) multiples \(0,R,\ldots,[M-1]R\) of an infinite-order point. The projective line case follows from the degree and distinctness. For the abelian case let \(\mathcal D\) be such a divisor of zeros, and put \(T_0=\lfloor(M-1)/g\rfloor\). Over the algebraic closure set
+\[
+ \mathcal D_i=\bigcap_{0\le j\le iT_0}(\mathcal D-[j]R),\qquad 0\le i\le g .
+\]
+All contain zero and the first has dimension at most \(g-1\). Some consecutive pair has equal dimension. Take an irreducible component \(Y\) of maximum dimension in \(\mathcal D_{i+1}\) for such a pair. Then \(Y+[j]R\) is a component of \(\mathcal D_i\) for every \(0\le j\le T_0\). The translation stabilizer of \(Y\) is finite since its connected part is an abelian subvariety, \(B\) is simple and \(Y\) proper. Thus
+\[
+                   W_0=\bigcap_{y\in Y}(\mathcal D_i-y)
+\]
+is finite. Indeed translations carrying \(Y\) into \(\mathcal D_i\) carry it onto one of finitely many components, and each such fibre is a coset of that stabilizer.
+
+The intersection is cut out set-theoretically by finitely many translates of \(\mathcal D\) by Noetherianity. It has at most \(\deg_{\mathcal L}(B) k^g\) distinct points. To see this, start with \(B\), intersect successively and keep contained components unchanged. A component of dimension \(j\) not contained in the next divisor is replaced by components of dimension \(j-1\) with sum of degrees at most \(k\) times its degree, since translation preserves numerical equivalence. Thus the sum of degree times \(k^{\dim}\) never increases. This is the standard degree calculation for intersection with an effective Cartier divisor, counting each component with multiplicity at least one. As \(W_0\) contains \(T_0+1\) distinct multiples, choosing \(C_0\) sufficiently large yields a contradiction.
+
+\subsection{The evaluation determinant}
+
+Let \(N=h^0(Z,\mathcal L^k)\), of order \(k^g\) by the Hilbert polynomial. By \S{}7.3 evaluation on the indicated multiples is injective. Select \(N\) of them giving a nonzero determinant in the basis of \S{}7.2. At each place of a common number field compute its norm using the product of the fibre metrics at those \(N\) points. The global weighted sum of the logs of these norms is exactly
+\[
+                  -k\sum_{i=1}^N h_B([m_i]R)
+\]
+by the product formula applied in arbitrary algebraic bases of the fibres. The general upper bound after summing the local upper estimates is \(C N\log(2k)\) by \S{}7.2, the ultrametric inequality and the determinant expansion at infinity. Indeed at infinity \(\log(N!)\le N\log N=O(N\log(2k))\).
+
+Here is the additional saving at \(v\). Choose small analytic coordinates at the identity over \(K_v\) on a closed polydisc scaled to radius one. Shrink before scaling so the group law and inverse have integral coefficients and the disc is stable under multiplication by integers. For \(\mathbb G_m\) take the scaled coordinate \(z=(x-1)/p\). On \(|z|_v\le1\) the inverse coordinate \(-z/(1+pz)\) is analytic with integral coefficients. Choose a nonvanishing local frame equal to the rigidification at zero. The scalar of the isomorphism \(\varphi^*\mathcal L\simeq\mathcal L^{q_0}\) in the frame is one at zero, hence of absolute value one on a sufficiently small such disc. The log norm of the frame is then identically zero there by iterating the isometry and boundedness of that log norm. These choices use only fixed local analytic data.
+
+Take as test disc the concentric subdisc of radius \(p^{-1}\) in these scaled coordinates. It too is closed under integer multiplication. When \(R\) lies there, all selected rows are evaluations there simultaneously. In the frame to power \(k\), every basis section has analytic series on the unit polydisc with coefficient norms bounded by \(\exp(C_v\log(2k))\) by the Gauss norm. Truncate each to total degree less than \(l=\lfloor c_1 k\rfloor\). Choose \(c_1>0\) sufficiently small that the number of monomials is at most \(N/2\) for all large \(k\). The truncated matrix has rank at most \(N/2\), and each remainder entry gains \(p^{-l}\). By column multilinearity at least \(N/2\) remainder columns are needed in each nonzero term. Thus the log determinant gains at least \(c_2 k N\) at each good embedding. The change to the analytic frame is allowed since this is a norm computation.
+
+The absolute weight of those embeddings is at least \(\delta[K_v:\mathbb Q_p]/[K:\mathbb Q]\). Since \(h_B([m_i]R)\le M^\beta h_B(R)\), the two bounds give
+\[
+              kM^\beta h_B(R)\ \ge\ c_3 k\delta-C\log(2k).
+\]
+Take \(k=\lceil C_4\delta^{-1}\log(2/\delta)\rceil\) with \(C_4\) sufficiently large uniformly for \(0<\delta\le1\). The right side is at least \(c_3 k\delta/2\). Inserting \(M\) proves (14).
+
+\section{Proof of the theorem and consequences}
+
+\subsection{Assembly}
+
+Use the setup and reductions of \S{}1.2. Take the fixed disc of \S{}7.1 as the disc to reach in \S{}4.3. All constants can be chosen before seeing the point. Choose \(u_0\) as in \S{}2.1 with \(u_0-e\) also in the valid range. Define the integer \(n\) of \S{}3.1 using the smaller orbit \(H^+P\) and its set of classes. No bound on \(n\) is needed.
+
+For an absolutely simple abelian target of dimension \(g\) the deep case \(n\ge1\) gives (12) and the shallow case \(n=0\) gives (13). Thus in either case there is an infinite-order point \(R\) with
+\[
+ h_B(R)\le C D^8 h_B(P),\qquad
+ \Pr_w(R\text{ in the disc})\ge \delta=c D^{-(4g+2)} ,
+\]
+with \(0<c\le1\) and \(D=[F(P):F]\). In the shallow case at most \(2g\) Frobenius images are needed, each with at most \(C D^2\) possibilities. The multiplier has at most \(C D^2\) choices, and both that multiplier and the final amplification are bounded by \(C D^2\). These are the only costs entering the two displayed estimates. In particular the auxiliary field obtained by adjoining all target torsion contributes no multiplicative degree.
+
+By (14) with \(\beta=2\) we get
+\[
+ h_B(P)\ge c'\, D^{-8-(4g+2)(2g+1)}
+                        \log(2D)^{-2g}.
+\]
+The exponent before the logarithm is \(8g^2+8g+10\). The difference from \(8(g+1)^2\) is \(8g-2>0\) for \(g\ge1\), so the logarithm is absorbed uniformly, including \(D=1\). This proves (1) for absolutely simple targets and hence for all targets by \S{}1.2.
+
+For the multiplicative group there is either already the bound \(h(P)\ge c D^{-2}\) from nonunits in \S{}6.3, or (12) with \(h(R)\le CD^2 h(P)\) and \(\delta=c D^{-2}\). Formula (14) with \(\beta=g=1\) gives
+\[
+                    h(P)\ge c' D^{-6}/\log(2D).
+\]
+This proves (2), with room in the exponent.
+
+\subsection{Consequences and limitations}
+
+For either target all fields of degree bounded by a given integer over \(F\) have a common positive gap, even when the fields vary and need not be normal. The same holds over any subfield containing \(K\) by the direction of degree comparison. In particular one may take \(A=0\) and \(F=LK^{\mathrm{ab}}\). If the desired Weil gap is over \(\mathbb Q(A_{\mathrm{tors}})\) with coordinates from a number field model, that field is included in \(K(A_{\mathrm{tors}})\). The result has no dependence on a conjectural supply of places.
+
+For an example of the local degree condition of Bombieri--Zannier \cite{BZ01}, let \(L\) be the compositum of all finite extensions of \(K\) of degree at most a fixed integer \(m\). It is Galois, and at \(v\) every completion lies in the compositum of all extensions of \(K_v\) of degrees at most \(m\), finite by local finiteness (Krasner). The theorem therefore applies. A local degree bound at a single place suffices even when no such global degree description of \(L\) exists.
+
+If \(B=A\) has positive dimension, no N\'eron--Tate gap would be possible in general upon replacing \(F\) by its maximal abelian extension. For example choose a nontorsion algebraic \(P\) and enlarge the ground number field first to define it. Such a point exists since an ample height is unbounded on the positive-dimensional variety (take a finite projection to projective space), and the associated canonical height differs by a bounded function. Every division point \(Q\) of \(P\) lies in the maximal abelian extension of the resulting \(F\), since for \([m]Q=P\) the cocycle \(\gamma\mapsto\gamma Q-Q\) on \(G_F\) is a homomorphism into the fixed finite group \(A[m]\). The heights tend to zero. For the Weil height divide 2 multiplicatively in the same way. It matters that the abelian extension in the theorem is taken at the original number field.
+
+The argument gives no comparison of the Frobenius conjugates at the bottom of the filtration for a general source without the lifting hypothesis. Nor does it establish a sharp relative exponent. Its force is that an arbitrary-dimensional target of any reduction type can be treated using the same one place that controls the source.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\begin{thebibliography}{DDMS99}
+
+\bibitem[ADZ14]{ADZ14} F.~Amoroso, S.~David and U.~Zannier, \emph{On fields with the Property (B)}, Proc. Amer. Math. Soc. \textbf{142} (2014), 1893--1910.
+
+\bibitem[AT26]{AT26} F.~Amoroso and L.~Terracini, \emph{Bogomolov property and Galois representations}, J. Number Theory \textbf{279} (2026), 294--322.
+
+\bibitem[AZ00]{AZ00} F.~Amoroso and U.~Zannier, \emph{A relative Dobrowolski lower bound over abelian extensions}, Ann. Scuola Norm. Sup. Pisa Cl. Sci. (4) \textbf{29} (2000), 711--727.
+
+\bibitem[AZ10]{AZ10} F.~Amoroso and U.~Zannier, \emph{A uniform relative Dobrowolski's lower bound over abelian extensions}, Bull. Lond. Math. Soc. \textbf{42} (2010), 489--498.
+
+\bibitem[Bak03]{Bak03} M.~Baker, \emph{Lower bounds for the canonical height on elliptic curves over abelian extensions}, Int. Math. Res. Not. 2003, 1571--1589.
+
+\bibitem[BS04]{BS04} M.~Baker and J.~H. Silverman, \emph{A lower bound for the canonical height on abelian varieties over abelian extensions}, Math. Res. Lett. \textbf{11} (2004), 377--396.
+
+\bibitem[Bog80]{Bog80} F.~A. Bogomolov, \emph{Sur l'alg\'ebricit\'e des repr\'esentations $\ell$-adiques}, C. R. Acad. Sci. Paris \textbf{290} (1980), 701--703.
+
+\bibitem[Bog81]{Bog81} F.~A. Bogomolov, \emph{Points of finite order on an abelian variety}, Math. USSR-Izv. \textbf{17} (1981), 55--72.
+
+\bibitem[BZ01]{BZ01} E.~Bombieri and U.~Zannier, \emph{A note on heights in certain infinite extensions of $\mathbb Q$}, Rend. Lincei Mat. Appl. (9) \textbf{12} (2001), 5--14.
+
+\bibitem[BL84]{BL84} S.~Bosch and W.~L\"utkebohmert, \emph{Stable reduction and uniformization of abelian varieties II}, Invent. Math. \textbf{78} (1984), 257--297.
+
+\bibitem[BL91]{BL91} S.~Bosch and W.~L\"utkebohmert, \emph{Degenerating abelian varieties}, Topology \textbf{30} (1991), 653--698.
+
+\bibitem[Car08]{Car08} M.~Carrizosa, \emph{Probl\`eme de Lehmer et vari\'et\'es ab\'eliennes CM}, C. R. Math. Acad. Sci. Paris \textbf{346} (2008), 1219--1224.
+
+\bibitem[CPT26]{CPT26} A.~Conti, P.~Piras and L.~Terracini, \emph{The Bogomolov property for $p$-supercuspidal eigenforms}, arXiv:2605.31403v3 (2026).
+
+\bibitem[CT25]{CT25} A.~Conti and L.~Terracini, \emph{Bogomolov property for Galois representations with big local image}, arXiv:2503.14052v3 (2025).
+
+\bibitem[DDMS99]{DDMS99} J.~D. Dixon, M.~P.~F. du~Sautoy, A.~Mann and D.~Segal, \emph{Analytic pro-$p$ groups}, 2nd ed., Cambridge Stud. Adv. Math. \textbf{61}, Cambridge University Press, Cambridge, 1999.
+
+\bibitem[FC90]{FC90} G.~Faltings and C.-L. Chai, \emph{Degeneration of abelian varieties}, Ergeb. Math. Grenzgeb. (3) \textbf{22}, Springer, Berlin, 1990.
+
+\bibitem[Fon94]{Fon94} J.-M. Fontaine, \emph{Repr\'esentations $p$-adiques semi-stables}, Ast\'erisque \textbf{223} (1994), 113--184.
+
+\bibitem[FJ74]{FJ74} G.~Frey and M.~Jarden, \emph{Approximation theory and the rank of abelian varieties over large algebraic fields}, Proc. Lond. Math. Soc. (3) \textbf{28} (1974), 112--128.
+
+\bibitem[Fre21]{Fre21} L.~Frey, \emph{Explicit small heights in infinite non-abelian extensions}, Acta Arith. \textbf{199} (2021), 111--133.
+
+\bibitem[Fre22]{Fre22} L.~Frey, \emph{Small heights in large non-abelian extensions}, Ann. Sc. Norm. Super. Pisa Cl. Sci. (5) \textbf{23} (2022), 1357--1393.
+
+\bibitem[GM17]{GM17} A.~Galateau and V.~Mah\'e, \emph{Some consequences of Masser's counting theorem on elliptic curves}, Math. Z. \textbf{285} (2017), 613--629.
+
+\bibitem[GM23]{GM23} A.~Galateau and C.~Mart\'{\i}nez, \emph{Homoth\'eties explicites des repr\'esentations $\ell$-adiques}, J. Th\'eor. Nombres Bordeaux \textbf{35} (2023), 567--590.
+
+\bibitem[SGA7]{SGA7} A.~Grothendieck, \emph{Mod\`eles de N\'eron et monodromie}, Expos\'e IX in: Groupes de monodromie en g\'eom\'etrie alg\'ebrique (SGA 7 I), Lecture Notes in Math. \textbf{288}, Springer, Berlin, 1972, 313--523.
+
+\bibitem[Gub10]{Gub10} W.~Gubler, \emph{Non-archimedean canonical measures on abelian varieties}, Compos. Math. \textbf{146} (2010), 683--730.
+
+\bibitem[Hab13]{Hab13} P.~Habegger, \emph{Small height and infinite nonabelian extensions}, Duke Math. J. \textbf{162} (2013), 2027--2076.
+
+\bibitem[KM74]{KM74} N.~M. Katz and W.~Messing, \emph{Some consequences of the Riemann hypothesis for varieties over finite fields}, Invent. Math. \textbf{23} (1974), 73--77.
+
+\bibitem[Ple24]{Ple24} A.~Plessis, \emph{Bogomolov property of some infinite nonabelian extensions of a totally $v$-adic field}, Acta Arith. \textbf{213} (2024), 1--23.
+
+\bibitem[Pot15]{Pot15} L.~Pottmeyer, \emph{Heights of points with bounded ramification}, Ann. Sc. Norm. Super. Pisa Cl. Sci. (5) \textbf{14} (2015), 965--981.
+
+\bibitem[RS00]{RS00} W.~Raskind and M.~Spiess, \emph{Milnor $K$-groups and zero-cycles on products of curves over $p$-adic fields}, Compos. Math. \textbf{121} (2000), 1--33.
+
+\bibitem[Sah25]{Sah25} S.~Sahu, \emph{Supersingular primes and Bogomolov property}, arXiv:2504.13498 (2025).
+
+\bibitem[Sen72]{Sen72} S.~Sen, \emph{Ramification in $p$-adic Lie extensions}, Invent. Math. \textbf{17} (1972), 44--50.
+
+\bibitem[Ser79]{Ser79} J.-P. Serre, \emph{Local fields}, Grad. Texts in Math. \textbf{67}, Springer, New York, 1979.
+
+\bibitem[Ser92]{Ser92} J.-P. Serre, \emph{Lie algebras and Lie groups}, 2nd ed., Lecture Notes in Math. \textbf{1500}, Springer, Berlin, 1992.
+
+\bibitem[Tsu99]{Tsu99} T.~Tsuji, \emph{$p$-adic \'etale cohomology and crystalline cohomology in the semi-stable reduction case}, Invent. Math. \textbf{137} (1999), 233--411.
+
+\bibitem[Tsu02]{Tsu02} T.~Tsuji, \emph{Semi-stable conjecture of Fontaine--Jannsen: a survey}, Ast\'erisque \textbf{279} (2002), 323--370.
+
+\bibitem[Upt22]{Upt22} J.~Upton, \emph{Discriminant-stability in $p$-adic Lie towers of number fields}, J. Number Theory \textbf{237} (2022), 411--428.
+
+\bibitem[Zha95]{Zha95} S.~Zhang, \emph{Small points and adelic metrics}, J. Algebraic Geom. \textbf{4} (1995), 281--300.
+
+\end{thebibliography}
+
+\end{document}

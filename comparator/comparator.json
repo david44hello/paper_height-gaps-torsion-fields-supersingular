@@ -1,0 +1,23 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "HeightGaps",
+  "definition_names": [],
+  "theorem_names": [
+    "HeightGaps.sec3_2_eq6",
+    "HeightGaps.sec3_3_eq7",
+    "HeightGaps.sec4_3_amplification",
+    "HeightGaps.sec6_2_invertible",
+    "HeightGaps.sec6_3_nonunit",
+    "HeightGaps.sec7_eq14_multiplicative",
+    "HeightGaps.sec7_4_eq14",
+    "HeightGaps.sec8_1_eq1",
+    "HeightGaps.sec8_1_eq2",
+    "HeightGaps.sec8_1_eq2_weil"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
