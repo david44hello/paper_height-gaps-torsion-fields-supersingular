@@ -24,13 +24,15 @@
 \subjclass[2020]{Primary 11G50; Secondary 11G10, 11S15, 14G40}
 \keywords{Bogomolov property, N\'eron--Tate height, Weil height, torsion fields, supersingular reduction, Lehmer problem, $p$-adic Lie extensions, Raynaud uniformization}
 
+\usepackage{xurl}
+\dimen\footins=9.2in
 \begin{document}
 
 \maketitle
 
 \begin{center}
 \vspace{-1.2\baselineskip}
-\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\footnotesize \href{https://doi.org/10.5281/zenodo.25322099}{December 17, 2026}\textsuperscript{\normalfont 1} \textperiodcentered{} \href{https://mathpreprints.org/KBVOW.OTWFU}{mathpreprints.org/KBVOW.OTWFU}
 \end{center}
 \vspace{0.5\baselineskip}
 
@@ -39,9 +41,17 @@ Let \(A\) be an abelian variety over a number field \(K\) with potentially good 
 
 Both gaps persist over \(F = LK^{\mathrm{ab}}(A_{\mathrm{tors}})\), where \(L/K\) is any Galois extension of finite local degree at \(v\). On every abelian variety \(B\) over \(K\) of dimension \(g\), even with bad reduction at \(v\) and unrelated to \(A\), we give a polynomial relative height bound. For any symmetric ample line bundle, every point \(P\) of infinite order has N\'eron--Tate height at least \(c\,D^{-8(g+1)^2}\), where \(D = [F(P) : F]\) and \(c\) is positive and independent of \(P\). David's sharp \(D^{-1/g}\) bound in its original setting remains open in general. We obtain exponent \(8\) for the absolute logarithmic Weil height away from zero and roots of unity. Taking \(A\) trivial gives the relative bounds over the compositum of the maximal abelian extension and any such \(L\).
 
-We filter by the normal closures of high local inertia. Crystalline comparison makes a Frobenius power have finite conjugacy class in the remaining quotient. A central homothety on torsion modules and a convex hull argument remove translations by torsion while retaining detection of moving orbits. Weighted polynomials in Raynaud coordinates and a determinant of sections then convert this detection into a height bound. Selected steps of the proofs are formalized in Lean.\footnotemark
+We filter by the normal closures of high local inertia. Crystalline comparison makes a Frobenius power have finite conjugacy class in the remaining quotient. A central homothety on torsion modules and a convex hull argument remove translations by torsion while retaining detection of moving orbits. Weighted polynomials in Raynaud coordinates and a determinant of sections then convert this detection into a height bound.\footnotemark[2]
 \end{abstract}
-\footnotetext{The Theorem is not formalized in Lean: its proof rests on abelian varieties, N\'eron--Tate heights, higher ramification groups, $p$-adic Hodge theory and Raynaud uniformization. The detection step (7), the amplification count of Section 4.3, the estimate (14) for the multiplicative group with the Weil height, the deduction of the Weil height bound (2) from the local alternatives of Sections 5.3 and 6.3, and the exponent computations of Sections 7.4 and 8.1 are proved in Lean 4 and checked with lake comparator using nanoda 0.4.32. Lean source: \url{https://github.com/david44hello/paper_height-gaps-torsion-fields-supersingular/tree/v1/lean}}
+{\renewcommand{\footnotesize}{\fontsize{5.8}{6.6}\selectfont}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_height-gaps-torsion-fields-supersingular/tree/main/timestamps}{timestamp proofs} on GitHub):
+\leftmargini=2\labelsep\begin{itemize}\raggedright
+\item \textbf{2026-12-17, 21:43 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25322099}{doi:10.5281/zenodo.25322099} (latest \href{https://doi.org/10.5281/zenodo.25322098}{25322098}) $\cdot$ \href{https://github.com/david44hello/paper_height-gaps-torsion-fields-supersingular/tree/v1}{GitHub v1} $\cdot$ \href{https://hexagonmath.org/2612.03679}{Hexagon 2612.03679}
+\item \textbf{2026-12-23, 13:50 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25567820}{doi:10.5281/zenodo.25567820} $\cdot$ \href{https://github.com/david44hello/paper_height-gaps-torsion-fields-supersingular/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_height-gaps-torsion-fields-supersingular/tree/v1/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). 4 of 10 checked statements are proved unconditionally (the orbit-class cardinality and nonvanishing bound~(6) in~Section~3.2, the detection step~(7) in~Section~3.3, invertibility of the Frobenius polynomial on the orbit span in~Section~6.2, and the multiplicative Weil-height estimate~(14) in~Section~7.1), and 6 (the amplification count of~Section~4.3, the nonunit Weil-height lower bound of~Section~6.3, the determinant-to-height deduction of~(14) in~Section~7.4, and the exponent deductions of~(1), (2), and the Weil-height form of~(2) in~Section~8.1) are proved from unformalized paper estimates established in~Sections~4.3, 5.3, 6.1--6.3, and~7.1--7.4 of this paper (the depth recursion~(10), local valuation/ramification bounds, evaluation determinant inequalities, and local alternatives~(12)--(14)), passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). The main Theorem bounds~(1) and~(2), abelian varieties, N\'eron--Tate heights, higher ramification groups, $p$-adic Hodge theory, crystalline comparison, Raynaud uniformization, and the construction of the invariant-norm space are not formalized as stated.}
+}
+\setcounter{footnote}{2}
 
 \newpage
 \setcounter{tocdepth}{1}
@@ -497,7 +507,7 @@ If \(B=A\) has positive dimension, no N\'eron--Tate gap would be possible in gen
 The argument gives no comparison of the Frobenius conjugates at the bottom of the filtration for a general source without the lifting hypothesis. Nor does it establish a sharp relative exponent. Its force is that an arbitrary-dimensional target of any reduction type can be treated using the same one place that controls the source.
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
 
 \begin{thebibliography}{DDMS99}
 

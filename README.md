@@ -1,27 +1,26 @@
 # One Supersingular Prime Suffices for the Height-Gap Conjectures of David and Plessis
 
-**Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1` (December 17, 2026)
-
-This repository contains the frozen manuscript (`v1`), public LaTeX source, and Lean 4 formalization companion (`lean/` and `comparator/`) for *One Supersingular Prime Suffices for the Height-Gap Conjectures of David and Plessis*.
+**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** v2  
+**Permanent record:** https://mathpreprints.org/KBVOW.OTWFU  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25567820  
+**Zenodo (all versions):** https://doi.org/10.5281/zenodo.25322098  
+**Hexagon:** https://hexagonmath.org/2612.03679  
 
 ## Summary
 
-For an abelian variety `A` over a number field `K` with potentially good supersingular reduction at a single finite place `v` (or more generally where a positive power of good-reduction Frobenius lifts to an endomorphism after finite extension), we prove the height-gap form of S. David's conjecture over `K(A_tors)` and both parts of Plessis's conjecture (Néron–Tate and Weil height gaps), persisting over `F = L K^ab(A_tors)` for any Galois extension `L/K` of finite local degree at `v`. Moreover, on every `g`-dimensional abelian variety `B` over `K` (even with bad reduction at `v` and unrelated to `A`), every point `P` of infinite order has Néron–Tate height satisfying `ĥ(P) >= c D^(-8(g+1)^2)` with `D = [F(P) : F]`, and we obtain exponent `8` for the absolute logarithmic Weil height away from zero and roots of unity.
+For an abelian variety `A` over a number field `K` with potentially good supersingular reduction at a single finite place `v` (or more generally a Frobenius power lifting to an endomorphism after finite extension), we prove David's Néron–Tate height-gap conjecture and Plessis's Weil height-gap conjecture over `F = L K^ab(A_tors)` for any Galois extension `L/K` of finite local degree at `v`. On every `g`-dimensional abelian variety `B` over `K`, every point `P` of infinite order has Néron–Tate height `ĥ(P) >= c D^(−8(g+1)^2)` with `D = [F(P) : F]`, and we obtain exponent `8` for the absolute logarithmic Weil height away from zero and roots of unity.
 
 ## Repository Contents
 
-| Path | Description |
-| --- | --- |
-| `paper/height_gaps_torsion_fields_supersingular_v1.pdf` | Frozen `v1` manuscript PDF (17 pages) |
-| `paper/height_gaps_torsion_fields_supersingular.tex` | Public LaTeX source for `v1` |
-| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization (`HeightGaps`, `10` unconditional `PROVED` declarations across `15` `.lean` files, `0` custom axioms) |
-| `comparator/` | Sandboxed `lake comparator` challenge file (`Challenge.lean`), configuration (`comparator.json`), and verification guide (`nanoda 0.4.32`) |
-| `SHA256SUMS` | SHA-256 checksums for the manuscript, source, repository metadata, and frozen statement digest |
+- `paper/height_gaps_torsion_fields_supersingular_v2.pdf` — Frozen `v2` manuscript PDF (17 pages).
+- `paper/height_gaps_torsion_fields_supersingular_v2.tex` — Public LaTeX source for `v2`.
+- `lean/`, `comparator/` — Pure-Mathlib Lean 4 companion and `lake comparator` challenge harness (pinned at tag [`v1`](https://github.com/david44hello/paper_height-gaps-torsion-fields-supersingular/tree/v1/lean), Apache License 2.0).
+- Earlier release: tag [`v1`](https://github.com/david44hello/paper_height-gaps-torsion-fields-supersingular/tree/v1).
 
-## Lean 4 Verification Scope
+## Lean 4 Verification
 
-- **Scope (`10` unconditional `PROVED` declarations, `0` conditional `PROVED GIVEN`, `0` custom axioms; the main Theorem bounds `(1)` and `(2)` kept in paper):** Selected steps of the proofs are verified in Lean 4 (`v4.35.0`, Mathlib `v4.35.0`) and checked with `lake comparator` using `nanoda 0.4.32`, including the detection step `(7)`, the amplification count of Section 4.3, the estimate `(14)` for the multiplicative group in Mathlib's Weil height, the deduction of the Weil height bound `(2)` from the local alternatives of Sections 5.3 and 6.3, and the exponent computations of Sections 7.4 and 8.1. See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md), and [`comparator/README.md`](comparator/README.md) for verification instructions and theorem-by-theorem mappings.
+Lean 4 source: https://github.com/david44hello/paper_height-gaps-torsion-fields-supersingular/tree/v1/lean (checked with `lake comparator` using `nanoda` 0.4.32). 4 of 10 checked statements are proved unconditionally (the orbit-class cardinality and nonvanishing bound (6) in Section 3.2, the detection step (7) in Section 3.3, invertibility of the Frobenius polynomial on the orbit span in Section 6.2, and the multiplicative Weil-height estimate (14) in Section 7.1), and 6 (the amplification count of Section 4.3, the nonunit Weil-height lower bound of Section 6.3, the determinant-to-height deduction of (14) in Section 7.4, and the exponent deductions of (1), (2), and the Weil-height form of (2) in Section 8.1) are proved from unformalized paper estimates established in Sections 4.3, 5.3, 6.1–6.3, and 7.1–7.4 of this paper (the depth recursion (10), local valuation/ramification bounds, evaluation determinant inequalities, and local alternatives (12)–(14)), passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). The main Theorem bounds (1) and (2), abelian varieties, Néron–Tate heights, higher ramification groups, p-adic Hodge theory, crystalline comparison, Raynaud uniformization, and the construction of the invariant-norm space are not formalized as stated.
 
 ## How to Verify
 
