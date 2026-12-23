@@ -9,7 +9,7 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 - **Proof Package Generated:** `2026-12-23 13:51:05 UTC`
 - **Manifest (`SHA256SUMS.txt`) SHA-256:** `8ea5fdf405e783a1f089e93cfdce5ddbc7df6fe751a5c282d10d489cf1ba4fbc`
 - **RFC 3161 Trusted Timestamp (Instant UTC):** **VERIFIED — 2026-12-23 13:51:03 UTC** (signed by DigiCert, serial `0x90B6B6008DB60983419F411D11BFB9C8`; verified locally with OpenSSL against system CA root bundle)
-- **OpenTimestamps (Bitcoin Blockchain):** **Pending Bitcoin confirmation — submitted 2026-12-23 13:51 UTC** (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- **OpenTimestamps (Bitcoin Blockchain):** **Confirmed in Bitcoin block #981317 at 2026-12-23 15:06:02 UTC** (block hash `00000000000000000000f6f691593b5877f0e4f1554dcc3bc6882e725949902d`; cryptographically verified merkle root)
 
 ## Certified Files & Exact SHA-256 Fingerprints
 | File | Size (bytes) | SHA-256 |
@@ -20,8 +20,8 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 ## Cryptographic Proof Files in This Folder
 - **RFC 3161 (`.tsr`):** `SHA256SUMS.txt.tsr` certifies `SHA256SUMS.txt` (SHA-256 `8ea5fdf405e783a1f089e93cfdce5ddbc7df6fe751a5c282d10d489cf1ba4fbc`) at **`2026-12-23 13:51:03 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
 - **RFC 3161 (`.tsr`):** `height_gaps_torsion_fields_supersingular_v2_frozen.pdf.tsr` certifies `height_gaps_torsion_fields_supersingular_v2_frozen.pdf` (SHA-256 `4a37826126153428d0d2cc754edcbe336cb715abdef6978682691377266ef230`) at **`2026-12-23 13:51:03 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
-- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `8ea5fdf405e783a1f089e93cfdce5ddbc7df6fe751a5c282d10d489cf1ba4fbc`) — **Pending Bitcoin confirmation — submitted 2026-12-23 13:51 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
-- **OpenTimestamps (`.ots`):** `height_gaps_torsion_fields_supersingular_v2_frozen.pdf.ots` certifies `height_gaps_torsion_fields_supersingular_v2_frozen.pdf` (SHA-256 `4a37826126153428d0d2cc754edcbe336cb715abdef6978682691377266ef230`) — **Pending Bitcoin confirmation — submitted 2026-12-23 13:51 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
+- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `8ea5fdf405e783a1f089e93cfdce5ddbc7df6fe751a5c282d10d489cf1ba4fbc`) — **Confirmed in Bitcoin block #981317 at `2026-12-23 15:06:02 UTC`** (block `00000000000000000000f6f691593b5877f0e4f1554dcc3bc6882e725949902d`).
+- **OpenTimestamps (`.ots`):** `height_gaps_torsion_fields_supersingular_v2_frozen.pdf.ots` certifies `height_gaps_torsion_fields_supersingular_v2_frozen.pdf` (SHA-256 `4a37826126153428d0d2cc754edcbe336cb715abdef6978682691377266ef230`) — **Confirmed in Bitcoin block #981317 at `2026-12-23 15:06:02 UTC`** (block `00000000000000000000f6f691593b5877f0e4f1554dcc3bc6882e725949902d`).
 
 ## Public Links & Third-Party Web Archives
 - **Zenodo:** https://zenodo.org/records/25567820
